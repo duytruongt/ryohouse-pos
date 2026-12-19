@@ -131,6 +131,7 @@ export async function applyUpdate(ctx: AppContext): Promise<{ ok: true; latest: 
     written++;
   }
   if (!written) throw new Error('Gói cập nhật trống.');
+  fs.writeFileSync(path.join(root, '.update-pending'), check.latest ?? '');
   setTimeout(() => process.exit(42), 800);
   return { ok: true, latest: check.latest ?? '' };
 }

@@ -22,12 +22,17 @@ if errorlevel 1 (
   call npm install -g pnpm@10.34.10
 )
 :chay
+if exist ".update-pending" goto :dong_goi
+if exist "apps\server\dist\main.cjs" if exist "apps\web\dist\index.html" if exist "node_modules" goto :mo
+:dong_goi
 echo Dang cai thu vien (lan dau hoi lau)...
 call pnpm install --frozen-lockfile
 if errorlevel 1 ( echo Cai thu vien loi. & pause & exit /b 1 )
 echo Dang dong goi...
 call pnpm build
 if errorlevel 1 ( echo Dong goi loi. & pause & exit /b 1 )
+if exist ".update-pending" del ".update-pending"
+:mo
 set POS_DATA_DIR=%~dp0data
 set POS_WEB_DIR=%~dp0apps\web\dist
 set POS_PORT=47820
@@ -35,7 +40,7 @@ echo.
 echo Ban thu dang chay tai http://127.0.0.1:47820
 echo Lan dau: tao cua hang + tai khoan chu, roi tu them mat hang cua quan.
 echo Dong cua so nay la tat phan mem, sao luu se tu chep ra Google Drive/OneDrive.
-start "" http://127.0.0.1:47820
+start /b powershell -NoProfile -Command "for($i=0;$i -lt 60;$i++){try{$r=Invoke-WebRequest -UseBasicParsing http://127.0.0.1:47820/ -TimeoutSec 2; if($r.StatusCode -eq 200){Start-Process 'http://127.0.0.1:47820'; break}}catch{Start-Sleep -Milliseconds 500}}"
 node apps\server\dist\main.cjs
 if errorlevel 42 ( echo Da cap nhat ban moi, dang khoi dong lai... & goto :chay )
 
