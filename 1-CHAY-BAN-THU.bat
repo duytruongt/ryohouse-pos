@@ -21,6 +21,7 @@ if errorlevel 1 (
   echo Dang cai pnpm...
   call npm install -g pnpm@10.34.10
 )
+:chay
 echo Dang cai thu vien (lan dau hoi lau)...
 call pnpm install --frozen-lockfile
 if errorlevel 1 ( echo Cai thu vien loi. & pause & exit /b 1 )
@@ -36,6 +37,7 @@ echo Lan dau: tao cua hang + tai khoan chu, roi tu them mat hang cua quan.
 echo Dong cua so nay la tat phan mem, sao luu se tu chep ra Google Drive/OneDrive.
 start "" http://127.0.0.1:47820
 node apps\server\dist\main.cjs
+if errorlevel 42 ( echo Da cap nhat ban moi, dang khoi dong lai... & goto :chay )
 
 echo.
 echo Dang sao luu ra Google Drive/OneDrive...

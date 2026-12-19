@@ -58,7 +58,7 @@ import * as settings from '../application/settings.ts';
 import * as backup from '../application/backup.ts';
 import * as bank from '../application/bank.ts';
 import * as io from '../application/io.ts';
-import { writeLauncherConfig, checkForUpdate, diagnostics } from '../application/system.ts';
+import { writeLauncherConfig, checkForUpdate, applyUpdate, diagnostics } from '../application/system.ts';
 import { createLabelJob, LabelJobInput, renderLabelJob, LABEL_PRINT_JS } from '../application/labels.ts';
 
 const DISCOUNT_LIMITS = z.object({
@@ -681,6 +681,11 @@ export async function registerRoutes(app: FastifyInstance, ctx: AppContext, opts
     const force = (req.query as { force?: string } | undefined)?.force === '1';
     const r: Awaited<ReturnType<typeof checkForUpdate>> = await checkForUpdate(ctx, force);
     return 'error' in r && typeof r.error === 'string' ? { ...r, error: translateMessage(reqLang(req), r.error) } : r;
+  });
+  app.post(`${base}/system/update-apply`, async (req) => {
+    need(req, 'settings.manage');
+    if (ctx.isServer) throw forbidden('Cập nhật một chạm chỉ dùng khi chạy trên một máy');
+    return applyUpdate(ctx);
   });
   app.get(`${base}/system/diagnostics`, async (req, reply) => {
     need(req, 'settings.manage');
