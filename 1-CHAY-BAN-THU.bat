@@ -1,13 +1,21 @@
 @echo off
 chcp 65001 >nul
-cd /d %~dp0
-title Ryo House POS - Ban thu tiem in
+cd /d "%~dp0"
+title Ryo House POS - Quan ban hang
+if exist "%~dp0runtime\node.exe" set "PATH=%~dp0runtime;%PATH%"
+setlocal EnableDelayedExpansion
+where node >nul 2>nul
+if errorlevel 1 call :tim_node
 where node >nul 2>nul
 if errorlevel 1 (
-  echo Chua co Node.js. Cai Node.js 26 tai https://nodejs.org roi chay lai file nay.
+  echo Chua thay Node.js tren may nay.
+  echo Da tim trong thu muc cai dat Windows ghi lai va cac noi cai Node pho bien.
+  echo Cai Node.js 26 tai https://nodejs.org roi chay lai file nay.
+  echo Neu vua cai xong ma van bao vay, chup man hinh nay gui em.
   pause
   exit /b 1
 )
+for /f "tokens=*" %%v in ('node -v') do echo Node.js %%v
 where pnpm >nul 2>nul
 if errorlevel 1 (
   echo Dang cai pnpm...
@@ -24,8 +32,32 @@ set POS_WEB_DIR=%~dp0apps\web\dist
 set POS_PORT=47820
 echo.
 echo Ban thu dang chay tai http://127.0.0.1:47820
-echo Lan dau: tao cua hang + tai khoan chu. Sau do chay file 2-TAO-DANH-MUC-TIEM-IN.bat
-echo Dong cua so nay la tat ban thu.
+echo Lan dau: tao cua hang + tai khoan chu, roi tu them mat hang cua quan.
+echo Dong cua so nay la tat phan mem, sao luu se tu chep ra Google Drive/OneDrive.
 start "" http://127.0.0.1:47820
 node apps\server\dist\main.cjs
+
+echo.
+echo Dang sao luu ra Google Drive/OneDrive...
+set "SRC=%~dp0data\backups"
+if not exist "%SRC%\*.phbak" ( echo Chua co file sao luu, bo qua. & goto :xong )
+set "DEST="
+if exist "G:\My Drive\" set "DEST=G:\My Drive\Ryo-House-POS-Backup"
+if not defined DEST if exist "%USERPROFILE%\Google Drive\My Drive\" set "DEST=%USERPROFILE%\Google Drive\My Drive\Ryo-House-POS-Backup"
+if not defined DEST if exist "%USERPROFILE%\Google Drive\" set "DEST=%USERPROFILE%\Google Drive\Ryo-House-POS-Backup"
+if not defined DEST if exist "%USERPROFILE%\OneDrive\" set "DEST=%USERPROFILE%\OneDrive\Ryo-House-POS-Backup"
+if not defined DEST ( echo Khong tim thay Google Drive/OneDrive, bo qua sao luu ngoai. & goto :xong )
+if not exist "%DEST%" mkdir "%DEST%"
+copy /y "%SRC%\*.phbak" "%DEST%\" >nul
+if errorlevel 1 ( echo Sao luu ra ngoai loi. ) else ( echo Da sao luu ra: %DEST% )
+:xong
 pause
+exit /b 0
+
+:tim_node
+for %%K in ("HKLM\SOFTWARE\Node.js" "HKCU\SOFTWARE\Node.js" "HKLM\SOFTWARE\WOW6432Node\Node.js") do for /f "tokens=2*" %%A in ('reg query %%K /v InstallPath 2^>nul') do if exist "%%B\node.exe" ( set "PATH=%%B;!PATH!" & goto :eof )
+for %%D in ("C:\Program Files\nodejs" "C:\Program Files (x86)\nodejs" "%LOCALAPPDATA%\Programs\nodejs" "C:\nodejs" "C:\nvm4w\nodejs" "%USERPROFILE%\scoop\apps\nodejs\current" "%LOCALAPPDATA%\Volta\bin") do if exist "%%~D\node.exe" ( set "PATH=%%~D;!PATH!" & goto :eof )
+for /d %%D in ("%APPDATA%\nvm\v*") do if exist "%%~D\node.exe" ( set "PATH=%%~D;!PATH!" & goto :eof )
+for /d %%D in ("%LOCALAPPDATA%\fnm\node-versions\v*\installation") do if exist "%%~D\node.exe" ( set "PATH=%%~D;!PATH!" & goto :eof )
+for /d %%D in ("%USERPROFILE%\.local\share\fnm\node-versions\v*\installation") do if exist "%%~D\node.exe" ( set "PATH=%%~D;!PATH!" & goto :eof )
+goto :eof
